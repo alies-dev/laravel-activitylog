@@ -11,6 +11,9 @@ use Spatie\Activitylog\Models\Activity as ActivityModel;
 
 class Config
 {
+    /**
+     * @return class-string<ActivityContract&Model>
+     */
     public static function activityModel(): string
     {
         $activityModel = config('activitylog.activity_model') ?? ActivityModel::class;
@@ -26,6 +29,9 @@ class Config
         return $activityModel;
     }
 
+    /**
+     * @return ActivityContract&Model
+     */
     public static function activityModelInstance(): ActivityContract
     {
         $activityModelClassName = static::activityModel();
@@ -43,7 +49,13 @@ class Config
         return static::resolveAction('activitylog.actions.clean_log', CleanActivityLogAction::class);
     }
 
-    protected static function resolveAction(string $configKey, string $defaultClass): mixed
+    /**
+     * @template T of object
+     *
+     * @param  class-string<T>  $defaultClass
+     * @return T
+     */
+    protected static function resolveAction(string $configKey, string $defaultClass): object
     {
         $actionClass = config($configKey) ?? $defaultClass;
 

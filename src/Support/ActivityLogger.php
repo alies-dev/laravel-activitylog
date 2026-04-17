@@ -24,6 +24,7 @@ class ActivityLogger
 
     protected ActivityLogStatus $logStatus;
 
+    /** @var (ActivityContract&Model)|null */
     protected ?ActivityContract $activity = null;
 
     public function __construct(Repository $config, ActivityLogStatus $logStatus, CauserResolver $causerResolver)
@@ -193,6 +194,9 @@ class ActivityLogger
         }
     }
 
+    /**
+     * @return ActivityContract&Model
+     */
     protected function getActivity(): ActivityContract
     {
         if (! $this->activity instanceof ActivityContract) {
