@@ -5,15 +5,15 @@ namespace Spatie\Activitylog\Actions;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
-use Spatie\Activitylog\Contracts\Activity;
+use Spatie\Activitylog\Contracts\Activity as ActivityContract;
 use Spatie\Activitylog\Support\ActivityBuffer;
 
 class LogActivityAction
 {
-    /** @var array<Closure(Activity): void> */
+    /** @var array<Closure(ActivityContract): void> */
     protected static array $beforeLoggingCallbacks = [];
 
-    /** @param Closure(Activity): void $callback */
+    /** @param Closure(ActivityContract): void $callback */
     public static function beforeLogging(Closure $callback): void
     {
         static::$beforeLoggingCallbacks[] = $callback;
@@ -24,6 +24,14 @@ class LogActivityAction
         static::$beforeLoggingCallbacks = [];
     }
 
+    /**
+     * The docblock intersection narrows `$activity` to both `Model` and `ActivityContract`,
+     * so the protected helpers below (typed `Model`) accept it without widening. Subclasses
+     * overriding `save()` / `transformChanges()` / etc. on `Model` stay LSP-compatible.
+     *
+     * @param  ActivityContract&Model  $activity
+     * @return ActivityContract&Model
+     */
     public function execute(Model $activity, string $description): Model
     {
         $activity->description = $this->resolveDescription($activity, $description);
